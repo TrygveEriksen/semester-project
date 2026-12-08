@@ -4,7 +4,7 @@
 # that at most one Instant NuRec job shares the GPU with NuRec training.
 set -uo pipefail
 # Paths: WORK is the data root, CODE this repo; both overridable (see run_heldout.sh).
-WORK="${WORK:-${HOME}/movefromidun}"
+WORK="${WORK:-${HOME}/semester-project}"
 CODE="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
 INSTANT_NUREC="${INSTANT_NUREC_REPO:-${WORK}/instant-nurec}"
 LOGS="${LOGS:-${WORK}/full_bag_logs}"

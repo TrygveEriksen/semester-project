@@ -5,7 +5,7 @@
 # Outputs: nurec-output/timing_<name>{,_val}, Instant NuRec under instant-nurec/tmp/timing_<name>.
 set -euo pipefail
 NAME="$1"; DATASET_DIR="$(realpath "$2")"
-WORK="${HOME}/movefromidun"
+WORK="${HOME}/semester-project"
 JSON=LongPath8mpsFinal_0.json
 IMAGE=nvcr.io/nvidia/nre/nre-ga:26.04
 CONFIG="${CONFIG:-configs/apps/AV/NV/3dgut_static.yaml}"   # e.g. 3dgut_static_calib.yaml

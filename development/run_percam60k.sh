@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 60k best recipe with per-camera latencies (159-238 ms) instead of the shared 196 ms: does the turn penalty shrink?
-cd "${HOME}/movefromidun"
+cd "${HOME}/semester-project"
 until [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2048 ]; do sleep 60; done
 echo "start ($(date))"
 SAMPLES=60000 INIT=lidar CONFIG=configs/apps/AV/NV/3dgut_static_calib.yaml TRAIN_AUX=True \

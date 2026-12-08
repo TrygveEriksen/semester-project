@@ -22,7 +22,7 @@ import pandas as pd
 
 from PIL import Image
 
-WORK_DEFAULT = Path(os.environ.get("WORK", Path.home() / "movefromidun"))
+WORK_DEFAULT = Path(os.environ.get("WORK", Path.home() / "semester-project"))
 sys.path.insert(0, os.environ.get("INSTANT_NUREC_REPO", str(WORK_DEFAULT / "instant-nurec")))
 
 import ncore.data  # noqa: E402

@@ -20,7 +20,7 @@ The bag readers parse the MCAP file directly (no ROS or `mcap` package needed) a
 | `grab_jpegs.py`, `jpeg_quality.py` | Tab. `sensor-rig`: JPEG quality 95 (ros2ncore) vs 93 (NVIDIA), estimated from the luma quantisation table | `python3 grab_jpegs.py && python3 jpeg_quality.py` | `jpeg_quality.txt` (`grab_jpegs.txt` withheld, see below) |
 | `dump.py` | Raw rig metadata (`/tf_static`, LiDAR metadata, GNSS status, `/rosout`) for the next row | `python3 dump.py /robot_description,/tf_static,/lidar_top/metadata,/lidar_side/metadata,/gnss/esf_status,/vehicle/state,/gnss/fix 4` and `python3 dump.py /rosout 69` | `msg_*.bin`, `schema_*.txt` (not kept; rerun) |
 | `lidar_metadata.py` | Tab. `sensor-rig`: OS2-128 with beams from −10.4° to +11.4° at 10 Hz; OS1-16 | `python3 lidar_metadata.py` next to `dump.py`'s output | `lidar_metadata.txt` |
-| `nvidia_rig_intrinsics.py` | Tab. `sensor-rig`, NVIDIA column: camera models, LiDAR from −25.0° to +14.5° | `python3 nvidia_rig_intrinsics.py` from `~/movefromidun` | `nvidia_rig_intrinsics.txt` |
+| `nvidia_rig_intrinsics.py` | Tab. `sensor-rig`, NVIDIA column: camera models, LiDAR from −25.0° to +14.5° | `python3 nvidia_rig_intrinsics.py` from `~/semester-project` | `nvidia_rig_intrinsics.txt` |
 | `acq.py` | 4.2.2: median speed 4.3 m/s, capped at 8 m/s, 1.5 km (1532 m), path following on from 1.9 s to 330.7 s | `python3 acq.py` | `acq.txt` |
 | `route.py` | 4.2.2: turning faster than 10°/s for a quarter of the drive, up to 21°/s | `python3 route.py` | `route.txt` (its first two lines are the recording's start and end in local time, from a `python3 -c` run alongside) |
 | `trajcheck.py`, `trajcheck2.py` | 4.3.2: the LiDAR trajectory "differs from the GNSS track by 12–29 cm RMS within a clip and by about 3 m over the whole loop" | `~/anaconda3/bin/python trajcheck2.py` (needs numpy) | `trajcheck2.txt` |
@@ -43,7 +43,8 @@ The two Instant NuRec runs that also existed only as manual commands are in the 
 
 ---
 
-**Note on paths.** These are one-off analyses, kept with the outputs they produced, so
-they are unchanged from how they were run: paths point at `/home/tryger/movefromidun`.
-Adjust them, or set that up as `$WORK`, before re-running any of them. The maintained
-evaluation drivers one directory up take `WORK` from the environment instead.
+**Note on paths.** These are one-off analyses, kept with the outputs they produced, so the
+commands and parameters are as they ran. The only change is the data root's directory name,
+updated to `/home/tryger/semester-project` when the project was renamed. Point them at your
+own data root before re-running any of them; the maintained evaluation drivers one directory
+up take `$WORK` from the environment instead.

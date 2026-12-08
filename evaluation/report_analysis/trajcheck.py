@@ -1,5 +1,5 @@
 import struct, math, numpy as np
-P = '/home/tryger/movefromidun/LongPath8mpsFinal_0.mcap'
+P = '/home/tryger/semester-project/LongPath8mpsFinal_0.mcap'
 f = open(P, 'rb'); f.seek(-8-29, 2); f.read(9)
 ss, so, _ = struct.unpack('<QQI', f.read(20))
 def s(b, o):
@@ -29,7 +29,7 @@ g = np.array(g); R = 6378137.0
 lat0, lon0 = g[0, 1], g[0, 2]
 gx = np.radians(g[:, 2] - lon0) * R * math.cos(math.radians(lat0)); gy = np.radians(g[:, 1] - lat0) * R
 tg = g[:, 0] - 0.155
-T = np.loadtxt('/home/tryger/movefromidun/ncore-input/LongPath8mpsFinal_0.traj.tum', comments='#')
+T = np.loadtxt('/home/tryger/semester-project/ncore-input/LongPath8mpsFinal_0.traj.tum', comments='#')
 ox = np.interp(tg, T[:, 0], T[:, 1]); oy = np.interp(tg, T[:, 0], T[:, 2])
 ok = (tg > T[0, 0]) & (tg < T[-1, 0])
 def fit(m):

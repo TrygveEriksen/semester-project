@@ -2,7 +2,7 @@
 # clock_groups.<group>.latency_s: camera stamp minus capture time, for cameras with
 #   `timing: {latency_s: auto}` (applied when usable: bootstrap std small, inside the search).
 #   Measured by matching the cameras' rotation between frames to the trajectory's.
-# From /home/tryger/movefromidun/instant-nurec/demo_clip/clips/000da9de-0ee5-465a-9a2d-e7e91d3016bb/pai_000da9de-0ee5-465a-9a2d-e7e91d3016bb.json
+# From /home/tryger/semester-project/instant-nurec/demo_clip/clips/000da9de-0ee5-465a-9a2d-e7e91d3016bb/pai_000da9de-0ee5-465a-9a2d-e7e91d3016bb.json
 clock_groups:
   camera_cross_left_120fov:
     latency_s: -0.0022

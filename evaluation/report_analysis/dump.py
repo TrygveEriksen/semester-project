@@ -1,5 +1,5 @@
 import struct, sys, json
-P = '/home/tryger/movefromidun/LongPath8mpsFinal_0.mcap'
+P = '/home/tryger/semester-project/LongPath8mpsFinal_0.mcap'
 want = set(sys.argv[1].split(','))
 nmax = int(sys.argv[2]) if len(sys.argv) > 2 else 1
 f = open(P, 'rb'); f.seek(-8-29, 2); f.read(9)

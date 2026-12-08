@@ -8,7 +8,7 @@ import sys
 import numpy as np
 import yaml
 
-sys.path.insert(0, "/home/tryger/movefromidun/ros2ncore")
+sys.path.insert(0, "/home/tryger/semester-project/ros2ncore")
 from camera_timing import load_sequence  # noqa: E402
 
 BINS = [0, 3, 8, 13, 100]  # |yaw rate| deg/s

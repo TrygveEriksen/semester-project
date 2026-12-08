@@ -55,7 +55,7 @@ export PYTHONUNBUFFERED=1
 # WORK is the data root: the bag, ncore-input/, nurec-output/ and the caches.
 # The three repos default to sitting next to it. Override any of these in the
 # environment to run on another machine; nothing else here assumes a location.
-WORK="${WORK:-${HOME}/movefromidun}"
+WORK="${WORK:-${HOME}/semester-project}"
 CODE="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"   # this repo
 INSTANT_NUREC_REPO="${INSTANT_NUREC_REPO:-${WORK}/instant-nurec}"   # NVIDIA release + evaluation/instant-nurec/
 CONDA_ROOT="${CONDA_ROOT:-${HOME}/anaconda3}"

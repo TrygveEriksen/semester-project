@@ -17,7 +17,7 @@ set -euo pipefail
 NAME="$1"; DATASET_DIR="$(realpath "$2")"
 # Paths: WORK is the data root (the bag, ncore-input/, nurec-output/, caches),
 # CODE is this repo. Both are overridable in the environment.
-WORK="${WORK:-${HOME}/movefromidun}"
+WORK="${WORK:-${HOME}/semester-project}"
 CODE="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
 INSTANT_NUREC="${INSTANT_NUREC_REPO:-${WORK}/instant-nurec}"   # NVIDIA release + evaluation/instant-nurec/
 IMAGE=nvcr.io/nvidia/nre/nre-ga:26.04

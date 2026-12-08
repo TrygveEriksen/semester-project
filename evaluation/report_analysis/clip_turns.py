@@ -1,8 +1,8 @@
 import sys, glob
 import numpy as np, yaml
-sys.path.insert(0, "/home/tryger/movefromidun/ros2ncore")
+sys.path.insert(0, "/home/tryger/semester-project/ros2ncore")
 from camera_timing import load_sequence
-W = "/home/tryger/movefromidun"
+W = "/home/tryger/semester-project"
 rows = []
 for s in [0,30,60,90,120,150,180,210,240,270,300]:
     name = "longpath30_lidar" if s == 0 else f"longpath_{s}s_lidar"

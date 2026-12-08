@@ -1,10 +1,10 @@
 # Development experiments
 
 These are the scripts behind the numbers the report quotes as measured "during
-development". They are kept unchanged, with their original hard-coded paths
-(`$HOME/movefromidun`), because their value is as a record of what was run — not as
-something to re-run elsewhere. The pipeline and evaluation code in the other
-directories is the maintained version.
+development". Their commands and parameters are as they ran, hard-coded data root
+(`$HOME/semester-project`, renamed along with the project) included, because their value
+is as a record of what was run rather than as something to re-run elsewhere. The pipeline
+and evaluation code in the other directories is the maintained version.
 
 | | |
 |---|---|

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Paper-style evaluation over every 30 s sub-clip of the full bag, averaged.
 #
-#   mkdir -p ~/movefromidun/full_bag_logs
-#   nohup bash evaluation/run_full_bag_eval.sh > ~/movefromidun/full_bag_logs/orchestrator.log 2>&1 &
+#   mkdir -p ~/semester-project/full_bag_logs
+#   nohup bash evaluation/run_full_bag_eval.sh > ~/semester-project/full_bag_logs/orchestrator.log 2>&1 &
 #
 # A  prepare: reconstruct.sh prepare per clip (conversion with timing + mounting calibration,
 #    aux data), sequentially -> ncore-input/LongPath8mpsFinal_0_<start>s+30
@@ -15,7 +15,7 @@
 set -uo pipefail
 # Paths: WORK is the data root (the bag, ncore-input/, nurec-output/, caches),
 # CODE is this repo. Both are overridable in the environment.
-WORK="${WORK:-${HOME}/movefromidun}"
+WORK="${WORK:-${HOME}/semester-project}"
 CODE="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")/.." && pwd)"
 INSTANT_NUREC="${INSTANT_NUREC_REPO:-${WORK}/instant-nurec}"   # NVIDIA release + evaluation/instant-nurec/
 cd "${WORK}"

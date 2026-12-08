@@ -1,88 +1,128 @@
 # Reconstructing a real drive into a driveable simulation
 
-Code for a project that takes a ROS2 bag from NTNU NAPLab's data collection car,
-reconstructs the drive as 3D Gaussians with NVIDIA NuRec and Instant NuRec, and puts the
-result back into a simulator (CARLA and AlpaSim) so a driving policy can be run through it.
+Takes a ROS2 bag from NTNU NAPLab's data collection car, reconstructs the drive as 3D
+Gaussians with NVIDIA NuRec, and loads the result back into CARLA or AlpaSim. This repo
+holds the pipeline, the evaluation and the simulator adapters; the ROS2-to-NCore converter
+is [a repo of its own](https://github.com/TrygveEriksen/ros2ncore).
 
-The reconstruction stages, the evaluation and the simulator adapters are here. The
-ROS2-to-NCore converter is a repo of its own:
-[github.com/TrygveEriksen/ros2ncore](https://github.com/TrygveEriksen/ros2ncore).
-
-## The pipeline
-
-| Stage | What happens | Code |
-|---|---|---|
-| 0 | ROS2 bag → NCore v4 sequence, with the ego trajectory, camera latency and mounting rotations worked out | `ros2ncore` (separate repo) |
-| 0.5 | NVIDIA's auxiliary data (segmentation, tracks) via the `nre-tools` container | `pipeline/reconstruct.sh` |
-| 1 | Instant NuRec feed-forward pass, used as optional initialisation | `pipeline/reconstruct.sh` |
-| 2 | NuRec training (60k samples, `3dgut_static_calib`), LiDAR-initialised by default | `pipeline/reconstruct.sh` |
-| 3 | Replay or drive the scene in CARLA or AlpaSim | `pipeline/run_pipeline_{carla,alpasim}.sh`, `simulators/` |
-| — | Scoring on frames the reconstruction never trained on | `evaluation/` |
-
-`pipeline/reconstruct.sh` runs stages 0–2 and is what the two stage-3 scripts source. It
-caches per-bag and per-clip work, so a rerun only redoes what changed.
-
-## Layout
-
-```
-pipeline/      stages 0-2, the two stage-3 launchers, and the gsplat kernel build
-evaluation/    the paper-style evaluation: drivers, the summary tables, the figure renders
-  instant-nurec/   additions to NVIDIA's instant-nurec release (upstream untouched)
-  report_analysis/ one-off analyses behind the rig, route and codec numbers, with outputs
-simulators/    nurec_viewer/ (CARLA run-time adapter), alpasim_config/ (Hydra overlays)
-development/   the experiments behind the numbers quoted as measured during development
-figures/       the pipeline diagram
-```
+Needs Linux, an NVIDIA GPU (an RTX 5090 here), Docker with the NVIDIA container toolkit,
+conda, [uv](https://docs.astral.sh/uv/), and about 300 GB free for one bag's outputs.
 
 ## Setup
 
-Nothing in this repo is installable on its own — it drives other people's code. What has
-to exist first:
+### 1. Pick a data root and clone this repo
 
-| | |
-|---|---|
-| **The bag** | `LongPath8mpsFinal_0.mcap`, NAPLab's. Not distributable. |
-| **ros2ncore** | cloned next to the data root, with the venv `reconstruct.sh` builds for it |
-| **NVIDIA instant-nurec** | release `9f2209e`, plus `evaluation/instant-nurec/` dropped on top (see its README) |
-| **NuRec** | the `nvcr.io/nvidia/nre/nre-ga:26.04` container, and an NGC API key in `$WORK/ngc_token.txt` |
-| **CARLA 0.9.16** | stock, for stage 3; `simulators/nurec_viewer/replay.py` adapts it at run time |
-| **AlpaSim** | stock checkout of NVlabs/alpasim, for stage 3 |
-| **A GPU** | an RTX 5090 here. Stage 0.5 needs one even for `--help`. |
-
-Versions, as used for the reported results: Python 3.11.17, torch 2.7.0+cu128,
-gsplat 1.5.3, nvidia-ncore 19.8.0, rosbags 0.11.7, kiss-icp 1.3.0,
-opencv-python-headless 5.0.0.93, av 18.1.0.
-
-### Paths
-
-The code and the data are separate. Every script takes the data root from `$WORK`
-(default `~/movefromidun`) and finds its sibling scripts relative to itself, so the repo
-can sit anywhere:
+`$WORK` is the data root: the bag, every output, and the third-party checkouts from the
+steps below all live under it. This repo goes in `$WORK/code`.
 
 ```bash
-export WORK=/path/to/data-root          # the bag, ncore-input/, nurec-output/, caches
-export INSTANT_NUREC_REPO="$WORK/instant-nurec"   # if it is somewhere else
-export ROS2NCORE_REPO="$WORK/ros2ncore"
-export CONDA_ROOT="$HOME/anaconda3"
+export WORK=$HOME/semester-project
+mkdir -p "$WORK"
+git clone https://github.com/TrygveEriksen/semester-project.git "$WORK/code"
+cd "$WORK/code"
 ```
 
-`development/` and `evaluation/report_analysis/` are the two exceptions: they are kept
-exactly as they ran, hard-coded paths included, because they are a record rather than
-something to re-run. Each has a README saying so.
+Put the `export WORK=...` in your shell profile, or prefix every command with it. `$WORK`
+defaults to `~/semester-project`, so with that layout you can leave it unset. The code and
+the data are otherwise independent — the repo can sit anywhere as long as `$WORK` points at
+the data root.
 
-## Running it
+### 2. Create the conda environment
 
-One 30 s clip, all the way through to a trained scene:
+Python 3.11 exactly: the system Python is too new for `nvidia-ncore`'s torch dependency.
+Everything else is built on top of this one.
 
 ```bash
-bash pipeline/reconstruct.sh all
+conda create -y -n instant-nurec python=3.11
 ```
+
+### 3. Clone ros2ncore
+
+```bash
+git clone https://github.com/TrygveEriksen/ros2ncore.git "$WORK/ros2ncore"
+```
+
+Its venv is built automatically on the first run, so there is nothing to install by hand.
+
+### 4. Set up NVIDIA's instant-nurec with the evaluation code on top
+
+```bash
+git clone https://github.com/NVIDIA/instant-nurec.git "$WORK/instant-nurec"
+cd "$WORK/instant-nurec" && git checkout 9f2209e
+cp -r "$WORK"/code/evaluation/instant-nurec/{instant_nurec,tests,docs,run_eval.py,score_renders.py,requirements-test.txt} .
+uv sync --extra render
+```
+
+Every file copied in is new, so NVIDIA's release stays unmodified. See
+[`evaluation/instant-nurec/README.md`](evaluation/instant-nurec/README.md).
+
+### 5. Add your NGC API key and log in to nvcr.io
+
+Get the key from [ngc.nvidia.com](https://ngc.nvidia.com). One line, no trailing newline:
+`reconstruct.sh` reads the file to pull the NuRec containers on its own.
+
+```bash
+printf '%s' 'nvapi-...' > "$WORK/ngc_token.txt"
+chmod 600 "$WORK/ngc_token.txt"
+docker login nvcr.io -u '$oauthtoken' --password-stdin < "$WORK/ngc_token.txt"
+```
+
+The explicit `docker login` is needed because the next step pulls the NuRec image itself
+without logging in first.
+
+### 6. Build the gsplat CUDA kernels
+
+The wheel ships none for a host without `nvcc`, and rendering fails without them. This
+builds them inside the NuRec container and installs the wheel into the instant-nurec venv.
+
+```bash
+bash "$WORK/code/pipeline/build_gsplat_kernels.sh"
+```
+
+Rerun it after any `uv sync`, which puts the JIT-only gsplat back. It reuses the wheel, so
+that takes seconds.
+
+### 7. Put the bag in place
+
+```bash
+cp /path/to/LongPath8mpsFinal_0.mcap "$WORK/"
+```
+
+For a different bag, pass it as the second argument or set `MCAP_FILE`, and copy
+`ros2ncore/config.example.yaml` to match its topics.
+
+### 8. Only for stage 3: the simulators
+
+Skip this if you only want reconstructions and scores.
+
+```bash
+# CARLA: stock 0.9.16 at $WORK/carla/CARLA_0.9.16, plus a python3.10 venv at
+# $WORK/carla/venv set up as CARLA's own install_nurec.sh does. The gRPC stubs
+# are generated on first run.
+
+# AlpaSim: a stock checkout, with the VaVAM weights under data/drivers/vavam/.
+git clone https://github.com/NVlabs/alpasim.git "$WORK/alpasim"
+```
+
+### Check it
+
+```bash
+bash "$WORK/code/pipeline/reconstruct.sh" prepare
+```
+
+This runs stages 0 and 0.5 only — conversion, trajectory, camera timing, mounting
+calibration and NVIDIA's auxiliary labels — and writes
+`$WORK/ncore-input/LongPath8mpsFinal_0/`. If that appears, the setup works.
+
+## Run
+
+Reconstruct one 30 s clip, all the way to a trained scene:
 
 ```bash
 CLIP_START_S=150 CLIP_DURATION_S=30 bash pipeline/reconstruct.sh all
 ```
 
-Stage 3, which reruns stages 0–2 first (cached, so usually a no-op):
+Reconstruct, then view it in CARLA, or simulate it in AlpaSim:
 
 ```bash
 bash pipeline/run_pipeline_carla.sh
@@ -92,19 +132,45 @@ bash pipeline/run_pipeline_carla.sh
 ALPASIM_MODE=replay bash pipeline/run_pipeline_alpasim.sh
 ```
 
-The full evaluation — eleven 30 s clips, both initialisations, four feed-forward
-configurations, then the summary tables. This is about 20 GPU-hours:
+The full evaluation — eleven clips, both initialisations, four feed-forward
+configurations, then the summary tables. About 20 GPU-hours, and resumable:
 
 ```bash
-mkdir -p "$WORK/full_bag_logs" && nohup bash evaluation/run_full_bag_eval.sh > "$WORK/full_bag_logs/orchestrator.log" 2>&1 &
+mkdir -p "$WORK/full_bag_logs"
+nohup bash evaluation/run_full_bag_eval.sh > "$WORK/full_bag_logs/orchestrator.log" 2>&1 &
 ```
 
-It is resumable: finished clips and runs are skipped on a rerun.
+Stages 0–2 cache per bag and per clip, so a rerun only redoes what changed. `reconstruct.sh`
+takes `all`, `prepare` or `view`, and reads `MCAP_FILE`, `CLIP_START_S`, `CLIP_DURATION_S`,
+`NUREC_INIT`, `NUREC_SAMPLES`, `AUX_DATA` and more — see the header of the script.
 
-## What is not here
+## Other paths
 
-The bag, the NCore conversions, the trained scenes and the renders — several hundred GB,
-and the bag is NAPLab's to share. NVIDIA's demo clip and anything derived from it is under
-NVIDIA's licence; `evaluation/report_analysis/README.md` lists the few recorded outputs
-left out for that reason. CARLA, AlpaSim, NuRec and instant-nurec are all used stock and
-are not vendored here.
+Beyond `$WORK`, override any of these if your layout differs:
+
+```bash
+export INSTANT_NUREC_REPO="$WORK/instant-nurec"
+export ROS2NCORE_REPO="$WORK/ros2ncore"
+export CONDA_ROOT="$HOME/anaconda3"
+export OUTPUT_DIR="$WORK/nurec-output"
+```
+
+## Layout
+
+```
+pipeline/      stages 0-2, the two stage-3 launchers, the gsplat kernel build
+evaluation/    the held-out evaluation, summary tables and figure renders
+simulators/    nurec_viewer/ (CARLA adapter), alpasim_config/ (Hydra overlays)
+development/   the experiments behind the numbers quoted as measured during development
+figures/       the pipeline diagram
+```
+
+`development/` and `evaluation/report_analysis/` keep their original hard-coded paths on
+purpose: they are a record of what ran, not code to re-run. Each has a README saying so.
+
+## Not included
+
+The bag is NAPLab's to share, and the conversions, trained scenes and renders are several
+hundred GB. NVIDIA's demo clip and anything derived from it is under NVIDIA's licence;
+`evaluation/report_analysis/README.md` lists the recorded outputs left out for that reason.
+CARLA, AlpaSim, NuRec and instant-nurec are all used stock and are not vendored here.

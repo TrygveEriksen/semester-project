@@ -20,7 +20,7 @@ import cv2
 import numpy as np
 import torch
 
-sys.path.insert(0, "/home/tryger/movefromidun/ros2ncore")
+sys.path.insert(0, "/home/tryger/semester-project/ros2ncore")
 from camera_timing import load_sequence  # noqa: E402
 from ncore.sensors import FThetaCameraModel  # noqa: E402
 

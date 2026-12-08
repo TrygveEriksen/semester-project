@@ -14,7 +14,7 @@
 #   TORCH_CUDA_ARCH_LIST="8.0;9.0" FORCE=1 ./build_gsplat_kernels.sh   # e.g. IDUN A100/H100
 set -euo pipefail
 
-WORK="${WORK:-${HOME}/movefromidun}"      # data root: .cache/ and wheels/ live here
+WORK="${WORK:-${HOME}/semester-project}"      # data root: .cache/ and wheels/ live here
 REPO="${INSTANT_NUREC_REPO:-${WORK}/instant-nurec}"
 IMAGE="nvcr.io/nvidia/nre/nre-ga:26.04"
 ARCH="${TORCH_CUDA_ARCH_LIST:-12.0}"          # RTX 5090

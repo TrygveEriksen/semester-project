@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 
-WORK = Path(os.environ.get("WORK", Path.home() / "movefromidun"))          # data root
+WORK = Path(os.environ.get("WORK", Path.home() / "semester-project"))          # data root
 OUT = Path(os.environ.get("OUTPUT_DIR", WORK / "nurec-output"))
 EVAL = OUT / "full_bag_eval"
 RGB = ["psnr", "ssim", "dynamic_psnr", "dynamic_ssim"]

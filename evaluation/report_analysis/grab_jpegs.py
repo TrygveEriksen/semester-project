@@ -12,5 +12,5 @@ def grab(p, cam_pat, outprefix, n=3):
     # zarray meta
     za = [m for m in t.getmembers() if m.name.endswith('image/.zarray')][0]
     print('   ', t.extractfile(za).read().decode()[:400].replace('\n',' '))
-grab('/home/tryger/movefromidun/instant-nurec/demo_clip/clips/000da9de-0ee5-465a-9a2d-e7e91d3016bb/pai_000da9de-0ee5-465a-9a2d-e7e91d3016bb.ncore4-camera_front_wide_120fov.zarr.itar', 'camera_front_wide_120fov', 'nv')
-grab('/home/tryger/movefromidun/ncore-input/LongPath8mpsFinal_0_120s+30/LongPath8mpsFinal_0.ncore4.zarr.itar', 'camera_front', 'lp')
+grab('/home/tryger/semester-project/instant-nurec/demo_clip/clips/000da9de-0ee5-465a-9a2d-e7e91d3016bb/pai_000da9de-0ee5-465a-9a2d-e7e91d3016bb.ncore4-camera_front_wide_120fov.zarr.itar', 'camera_front_wide_120fov', 'nv')
+grab('/home/tryger/semester-project/ncore-input/LongPath8mpsFinal_0_120s+30/LongPath8mpsFinal_0.ncore4.zarr.itar', 'camera_front', 'lp')

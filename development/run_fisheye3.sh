@@ -4,14 +4,14 @@
 #                           (their Instant NuRec-init baseline: nvidia_demo_30k, 30.19 dB)
 #   fe_rot_lidarinit        self-calibrated mounting rotations + lidar init
 #   fe_rot_lidarinit_calib  ... + NuRec free-pose calibration (aux on)
-cd "${HOME}/movefromidun"
+cd "${HOME}/semester-project"
 until grep -q FISHEYE2_DONE calib-check/run_fisheye2.log 2>/dev/null; do sleep 60; done
 gpu_free() { until [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2048 ]; do sleep 60; done; }
 
 gpu_free; echo "starting nvidia_lidarinit ($(date))"
 (
 set -euo pipefail
-WORK="${HOME}/movefromidun"
+WORK="${HOME}/semester-project"
 export NGC_API_KEY="$(tr -d '\n\r' < "${WORK}/ngc_token.txt")"
 IMAGE=nvcr.io/nvidia/nre/nre-ga:26.04
 CONFIG=configs/apps/AV/NV/3dgut_static.yaml

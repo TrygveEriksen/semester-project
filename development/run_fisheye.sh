@@ -5,7 +5,7 @@
 #   fe_lensrot    shared fitted lens (f 835, k1, k2) + mounting rotations
 #   fe_periph60   field angles beyond 60 deg masked out (a 120 deg camera, like NVIDIA's)
 #   fe_lidarinit  lidar initialization instead of Instant NuRec (feed-forward, NVIDIA-trained)
-cd "${HOME}/movefromidun"
+cd "${HOME}/semester-project"
 run() {  # name dataset [INIT]
   until [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2048 ]; do sleep 60; done
   echo "starting $1 ($(date))"

@@ -17,7 +17,7 @@ import numpy as np
 import torch
 import yaml
 
-sys.path.insert(0, "/home/tryger/movefromidun/ros2ncore")
+sys.path.insert(0, "/home/tryger/semester-project/ros2ncore")
 import lens_calibration as lc  # noqa: E402
 from camera_timing import load_sequence  # noqa: E402
 from lens_calibration import Matches  # noqa: E402

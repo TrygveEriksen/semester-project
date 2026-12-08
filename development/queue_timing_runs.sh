@@ -4,7 +4,7 @@
 # until under 2 GB of GPU memory is in use.
 set -uo pipefail
 WAIT_PID="${1:-}"
-cd "${HOME}/movefromidun"
+cd "${HOME}/semester-project"
 if [ -n "${WAIT_PID}" ]; then
   echo "waiting for PID ${WAIT_PID} to exit ($(date))"
   while kill -0 "${WAIT_PID}" 2>/dev/null; do sleep 60; done

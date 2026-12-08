@@ -7,7 +7,7 @@ release stays exactly as NVIDIA published it:
 ```bash
 git clone https://github.com/NVIDIA/instant-nurec.git
 cd instant-nurec && git checkout 9f2209e
-cp -r <this directory>/{instant_nurec,tests,docs,run_eval.py,score_renders.py} .
+cp -r <this directory>/{instant_nurec,tests,docs,run_eval.py,score_renders.py,requirements-test.txt} .
 uv sync --extra render
 ```
 

@@ -2,7 +2,7 @@
 # Improvement experiments on the timing-fixed clip (baseline: disc196, 28.39 dB), one after
 # another, each waiting for a free GPU: free-pose calibration, per-camera latency,
 # 33 ms rolling-shutter readout, road-semantic config with aux data.
-cd "${HOME}/movefromidun"
+cd "${HOME}/semester-project"
 run() {  # name dataset [CONFIG TRAIN_AUX]
   until [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)" -lt 2048 ]; do sleep 60; done
   echo "starting $1 ($(date))"

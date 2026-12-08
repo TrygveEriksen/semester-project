@@ -2,9 +2,9 @@
 # Instant NuRec renders behind Fig. fig:renders (the "Instant NuRec" column): pa-front re-run on the
 # four frames picked by select_figure_frames.py (figure_frames.json), with --save-renders so that
 # make_render_figures.py can tile them. --target-frames <frame>:10000000 selects that single frame.
-# Commands as run on 2 Dec 2026 from ~/movefromidun, with the paths made overridable.
+# Commands as run on 2 Dec 2026 from ~/semester-project, with the paths made overridable.
 set -uo pipefail
-WORK="${WORK:-${HOME}/movefromidun}"
+WORK="${WORK:-${HOME}/semester-project}"
 INSTANT_NUREC="${INSTANT_NUREC_REPO:-${WORK}/instant-nurec}"
 OUT="${OUTPUT_DIR:-${WORK}/nurec-output}"
 CKPT="${INSTANT_NUREC}/checkpoints/pth/instant_nurec_pa_front_1.1.0.pth"

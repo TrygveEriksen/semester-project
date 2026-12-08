@@ -3,7 +3,7 @@ rows = np.array(json.load(open('front_idr.json')), dtype=np.int64)
 hdr, size, isidr = rows[:,0], rows[:,2], rows[:,3].astype(bool)
 idr_idx = np.flatnonzero(isidr)
 dfs = []
-for p in sorted(glob.glob('/home/tryger/movefromidun/nurec-output/heldout_longpath_*s_*/eval/pa-front/per_frame.csv')):
+for p in sorted(glob.glob('/home/tryger/semester-project/nurec-output/heldout_longpath_*s_*/eval/pa-front/per_frame.csv')):
     d = pd.read_csv(p); d['run'] = p.split('/')[-4]; dfs.append(d)
 d = pd.concat(dfs); d = d[d.camera_id == 'camera_front'].copy()
 ts = d.timestamp_us.values

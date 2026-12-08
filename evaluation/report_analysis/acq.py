@@ -1,5 +1,5 @@
 import struct, re, math, statistics as st
-P = '/home/tryger/movefromidun/LongPath8mpsFinal_0.mcap'
+P = '/home/tryger/semester-project/LongPath8mpsFinal_0.mcap'
 f = open(P, 'rb'); f.seek(-8-29, 2); f.read(9)
 ss, so, _ = struct.unpack('<QQI', f.read(20))
 def s(b, o):
