@@ -1,0 +1,13 @@
+1781128920.691923 570542.9345 7035213.1820 -0.3454 -0.00695212 -0.01481465 0.97211286 0.23394181
+whole bag: RMS 3.24 m
+clip   0s: RMS 28.0 cm (n=908)
+clip  30s: RMS 31.2 cm (n=909)
+clip  60s: RMS 26.0 cm (n=910)
+clip  90s: RMS 29.0 cm (n=909)
+clip 120s: RMS 30.6 cm (n=909)
+clip 150s: RMS 47.6 cm (n=909)
+clip 180s: RMS 23.0 cm (n=909)
+clip 210s: RMS 28.2 cm (n=909)
+clip 240s: RMS 28.5 cm (n=909)
+clip 270s: RMS 31.7 cm (n=909)
+clip 300s: RMS 21.2 cm (n=909)

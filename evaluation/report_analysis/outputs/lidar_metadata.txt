@@ -1,0 +1,30 @@
+lidar_top
+  beam_intrinsics.beam_altitude_angles: (-10.42, 11.41, 128)
+  beam_intrinsics.lidar_origin_to_beam_origin_mm: 13.762
+  config_params.azimuth_window: [0, 360000]
+  config_params.lidar_mode: 1024x10
+  config_params.timestamp_mode: TIME_FROM_INTERNAL_OSC
+  config_params.udp_profile_lidar: LEGACY
+  lidar_data_format.columns_per_frame: 1024
+  lidar_data_format.pixels_per_column: 128
+  lidar_data_format.udp_profile_lidar: LEGACY
+  sensor_info.build_rev: v2.4.0
+  sensor_info.image_rev: ousteros-image-prod-aries-v2.4.0+20220921174636
+  sensor_info.prod_line: OS-2-128
+  sensor_info.prod_pn: 840-102146-C
+  sensor_info.prod_sn: 992029000682
+lidar_side
+  beam_intrinsics.beam_altitude_angles: (-16.14, 15.57, 16)
+  beam_intrinsics.lidar_origin_to_beam_origin_mm: 12.163
+  config_params.azimuth_window: [0, 360000]
+  config_params.lidar_mode: 512x10
+  config_params.timestamp_mode: TIME_FROM_INTERNAL_OSC
+  config_params.udp_profile_lidar: LEGACY
+  lidar_data_format.columns_per_frame: 512
+  lidar_data_format.pixels_per_column: 16
+  lidar_data_format.udp_profile_lidar: LEGACY
+  sensor_info.build_rev: v2.4.0
+  sensor_info.image_rev: ousteros-image-prod-aries-v2.4.0+20220921174636
+  sensor_info.prod_line: OS-1-16-A1
+  sensor_info.prod_pn: 840-101855-02
+  sensor_info.prod_sn: 991949000162

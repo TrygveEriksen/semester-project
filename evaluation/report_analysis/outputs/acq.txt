@@ -1,0 +1,28 @@
+(0.0, ['rosbag2_recorder'])
+(1.9, ['Path following STARTED.'])
+(1.9, ['enable_path_following=1'])
+(1.9, ['resetDisturbanceObserver'])
+(329.8, ['Approaching path end (2.9 m remaining).  Slowing down...'])
+(330.7, ['Path end reached.  Returning to IDLE.'])
+(331.6, ['Path following STARTED.'])
+(331.6, ['enable_path_following=1'])
+(331.6, ['resetDisturbanceObserver'])
+(333.3, ['Path following STOPPED by user.'])
+(333.3, ['enable_path_following=0'])
+speed m/s: median 4.27, p95 7.81, max 7.98
+fraction of time moving (>1 m/s): 0.97; median when moving 4.33
+vref values (m/s): [0.0, 3.0, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8] max 8.0
+fix status counts Counter({2: 10069, 1: 123})
+distance 1532 m
+  0-30s mean speed 3.4 m/s
+ 30-60s mean speed 5.0 m/s
+ 60-90s mean speed 3.6 m/s
+ 90-120s mean speed 5.1 m/s
+120-150s mean speed 5.8 m/s
+150-180s mean speed 5.3 m/s
+180-210s mean speed 4.4 m/s
+210-240s mean speed 5.5 m/s
+240-270s mean speed 4.0 m/s
+270-300s mean speed 5.6 m/s
+300-330s mean speed 3.4 m/s
+330-360s mean speed 0.1 m/s

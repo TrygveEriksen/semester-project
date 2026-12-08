@@ -1,0 +1,111 @@
+# Written by camera_timing.py, read by ros2_to_ncore.py (camera_timing_file):
+# clock_groups.<group>.latency_s: camera stamp minus capture time, for cameras with
+#   `timing: {latency_s: auto}` (applied when usable: bootstrap std small, inside the search).
+#   Measured by matching the cameras' rotation between frames to the trajectory's.
+# From /home/tryger/movefromidun/instant-nurec/demo_clip/clips/000da9de-0ee5-465a-9a2d-e7e91d3016bb/pai_000da9de-0ee5-465a-9a2d-e7e91d3016bb.json
+clock_groups:
+  camera_cross_left_120fov:
+    latency_s: -0.0022
+    latency_std_s: 0.0068
+    usable: true
+    cameras:
+    - camera_cross_left_120fov
+    per_camera_latency_s:
+      camera_cross_left_120fov: -0.0022
+    stamps:
+      camera_cross_left_120fov: unknown
+    frame_pairs: 540
+    yaw_residual_rms_deg:
+      fitted: 0.2394
+      at_applied_latency: 0.2394
+    inlier_fraction: 0.991
+  camera_cross_right_120fov:
+    latency_s: -0.0086
+    latency_std_s: 0.0066
+    usable: true
+    cameras:
+    - camera_cross_right_120fov
+    per_camera_latency_s:
+      camera_cross_right_120fov: -0.0086
+    stamps:
+      camera_cross_right_120fov: unknown
+    frame_pairs: 533
+    yaw_residual_rms_deg:
+      fitted: 0.1973
+      at_applied_latency: 0.1975
+    inlier_fraction: 0.991
+  camera_front_tele_30fov:
+    latency_s: -0.0067
+    latency_std_s: 0.0036
+    usable: true
+    cameras:
+    - camera_front_tele_30fov
+    per_camera_latency_s:
+      camera_front_tele_30fov: -0.0067
+    stamps:
+      camera_front_tele_30fov: unknown
+    frame_pairs: 509
+    yaw_residual_rms_deg:
+      fitted: 0.1407
+      at_applied_latency: 0.1405
+    inlier_fraction: 0.902
+  camera_front_wide_120fov:
+    latency_s: -0.0027
+    latency_std_s: 0.0031
+    usable: true
+    cameras:
+    - camera_front_wide_120fov
+    per_camera_latency_s:
+      camera_front_wide_120fov: -0.0027
+    stamps:
+      camera_front_wide_120fov: unknown
+    frame_pairs: 413
+    yaw_residual_rms_deg:
+      fitted: 0.1
+      at_applied_latency: 0.1002
+    inlier_fraction: 0.995
+  camera_rear_left_70fov:
+    latency_s: 0.0177
+    latency_std_s: 0.0023
+    usable: true
+    cameras:
+    - camera_rear_left_70fov
+    per_camera_latency_s:
+      camera_rear_left_70fov: 0.0177
+    stamps:
+      camera_rear_left_70fov: unknown
+    frame_pairs: 560
+    yaw_residual_rms_deg:
+      fitted: 0.0713
+      at_applied_latency: 0.0747
+    inlier_fraction: 0.998
+  camera_rear_right_70fov:
+    latency_s: 0.0083
+    latency_std_s: 0.0021
+    usable: true
+    cameras:
+    - camera_rear_right_70fov
+    per_camera_latency_s:
+      camera_rear_right_70fov: 0.0083
+    stamps:
+      camera_rear_right_70fov: unknown
+    frame_pairs: 563
+    yaw_residual_rms_deg:
+      fitted: 0.0677
+      at_applied_latency: 0.068
+    inlier_fraction: 1.0
+  camera_rear_tele_30fov:
+    latency_s: 0.0155
+    latency_std_s: 0.0023
+    usable: true
+    cameras:
+    - camera_rear_tele_30fov
+    per_camera_latency_s:
+      camera_rear_tele_30fov: 0.0155
+    stamps:
+      camera_rear_tele_30fov: unknown
+    frame_pairs: 552
+    yaw_residual_rms_deg:
+      fitted: 0.1108
+      at_applied_latency: 0.1128
+    inlier_fraction: 0.938

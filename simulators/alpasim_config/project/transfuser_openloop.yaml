@@ -1,0 +1,22 @@
+# @package _global_
+#
+# Open loop with TransFuser: as openloop.yaml (ego on the recorded trajectory
+# for the whole clip, driver queried every step and never followed), with
+# transfuser.yaml's cameras and driver.
+
+defaults:
+  - transfuser
+  - _self_
+
+runtime:
+  # Note: during force-GT AlpaSim always sends the driver zero speed and
+  # acceleration (controller_service.py ignores the controller's state there),
+  # so a policy that uses them (TransFuser) plans a standstill in this mode;
+  # transfuser_offline.py replays its logged inputs with the recorded speed.
+  endpoints:
+    controller:
+      skip: true
+
+  simulation_config:
+    force_gt_duration_us: 10_000_000_000  # a multiple of the 0.25 s step
+    skip_driver_during_force_gt: false

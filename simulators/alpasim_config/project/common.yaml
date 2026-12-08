@@ -1,0 +1,60 @@
+# @package _global_
+#
+# Settings shared by every run_pipeline_alpasim.sh mode, for scenes from our
+# own NuRec training (reconstruct.sh) instead of NVIDIA's Hyperion clips.
+# Added to the stock AlpaSim checkout with
+#   hydra.searchpath=[file://<this dir's parent>] +project=<mode>
+# so the AlpaSim tree itself stays unmodified.
+
+defaults:
+  # Our USDZs have no ground mesh (mesh_ground.ply), which the physics service
+  # ray-casts against; without physics the ego pose is used as given.
+  - /physics: disabled
+  - _self_
+
+runtime:
+  simulation_config:
+    # Route along the recorded ego path: the map stage_scene.py adds is just a
+    # wide road around that path, with no junctions to route through.
+    route_generator_type: RECORDED
+    # The only ego-hood masks AlpaSim ships are for the Hyperion rig.
+    ego_mask_rig_config_id: null
+
+    # Our rig_trajectories.json has rig_bbox: null, so the ego's box has to
+    # come from here. AlpaSim's rig origin is on the ground under the rear-axle
+    # centre, as is our base_link, and the offsets locate the box's rear bottom
+    # edge from it. The car is the NAPLab Kia Niro EV (first-gen e-Niro, 2.70 m
+    # wheelbase): Kia's body dimensions without mirrors or the roof sensor rack,
+    # 4.375 m long = 0.880 m front overhang + 2.700 m wheelbase + 0.795 m rear
+    # overhang.
+    vehicle:
+      aabb_x_m: 4.375
+      aabb_y_m: 1.805
+      aabb_z_m: 1.570
+      aabb_x_offset_m: -0.795  # minus the rear overhang
+      aabb_y_offset_m: 0.0
+      aabb_z_offset_m: 0.0
+
+services:
+  renderer:
+    # Stock list plus NGC_API_KEY: nre-ga wants it inside the container (see
+    # nurec_viewer/replay.py). Bare name, so docker compose copies it from the
+    # environment of run_pipeline_alpasim.sh instead of writing it to the logs.
+    environments:
+      - HOME=/tmp
+      - XDG_CACHE_HOME=/tmp/.cache
+      - OMP_NUM_THREADS=1
+      - NGC_API_KEY
+
+driver:
+  inference:
+    use_cameras: [camera_front]
+
+eval:
+  # stage_scene.py adds a map (a road along the recorded path), so the offroad
+  # metric and the eval videos' bird's-eye view work.
+  scorers:
+    image:
+      camera_logical_id: camera_front
+  video:
+    camera_id_to_render: camera_front

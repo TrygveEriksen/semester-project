@@ -1,0 +1,50 @@
+# @package _global_
+#
+# Closed loop: after the stock 3 s force-GT warmup (driver=vavam's
+# vavam_configs.yaml), VaVAM drives the ego from camera_front through the
+# default linear-MPC controller. Steps stay at VaVAM's 2 Hz.
+# run_pipeline_alpasim.sh can start it later into the clip (VAVAM_START_S).
+
+defaults:
+  - common
+  - _self_
+
+runtime:
+  # Render camera_front (a 150° f-theta camera) as an undistorted 1920x1080
+  # pinhole (~64° HFOV, as VaVAM's Hyperion preset): VaVAM expects a pinhole
+  # view. AlpaSim wants every distortion coefficient spelled out (6 radial,
+  # 2 tangential, 4 thin prism), even all zero. rig_to_camera and shutter_type
+  # are left out so the camera keeps its recorded mounting and (global)
+  # shutter; the stock VaVAM preset swaps in the Hyperion camera's.
+  extra_cameras:
+    - logical_id: camera_front
+      intrinsics:
+        model: opencv_pinhole
+        opencv_pinhole:
+          focal_length: [1545.0, 1545.0]
+          principal_point: [960.0, 540.0]
+          radial: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+          tangential: [0.0, 0.0]
+          thin_prism: [0.0, 0.0, 0.0, 0.0]
+      resolution_hw: [1080, 1920]
+
+  simulation_config:
+    cameras:
+      - height: 1080
+        width: 1920
+        logical_id: camera_front
+        frame_interval_us: 500_000  # in sync with control_timestep_us (2 Hz)
+        # The recorded exposure (1 us, see stage_scene.py; 0 would be an empty
+        # render window, which NRE rejects). A longer one opens the first
+        # exposure before the trimmed recording starts when VAVAM_START_S > 0,
+        # failing the pose lookup: AlpaSim trims frames by their recorded
+        # exposure but renders with this one.
+        shutter_duration_us: 1
+
+eval:
+  aggregation_modifiers:
+    # The reconstruction only renders well within ~1 m of the recorded path
+    # (see ALPASIM_MODE=novel), so score a rollout only up to the first moment
+    # it strays that far; it is also filed under videos/violations/. The
+    # simulation itself runs on.
+    max_dist_to_gt_trajectory: 1.0

@@ -1,0 +1,31 @@
+# Secrets
+*token*.txt
+.env
+
+# Data and outputs: everything lives under $WORK, outside this repo, but guard
+# against a stray copy landing here.
+*.mcap
+*.usdz
+*.ply
+*.ckpt
+*.pth
+*.zarr.itar
+ncore-input/
+nurec-output/
+nurec-view-output/
+alpasim-output/
+alpasim-scenes/
+full_bag_logs/
+
+# Build and scratch
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.cache/
+wheels/
+_generated/
+
+# Run logs, but not the recorded analysis outputs that are part of the record
+*.log
+!evaluation/report_analysis/outputs/*.log

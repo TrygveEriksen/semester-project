@@ -1,0 +1,5 @@
+formats {'h264'}
+/cameras/front/image_compressed: 900 frames over 30.0s, 32.7 MB, 8.74 Mbit/s, 0.1404 bits/pixel
+/cameras/left/image_compressed: 899 frames over 29.9s, 22.1 MB, 5.91 Mbit/s, 0.0949 bits/pixel
+/cameras/rear/image_compressed: 900 frames over 30.0s, 24.5 MB, 6.54 Mbit/s, 0.1051 bits/pixel
+/cameras/right/image_compressed: 900 frames over 30.0s, 26.3 MB, 7.01 Mbit/s, 0.1125 bits/pixel

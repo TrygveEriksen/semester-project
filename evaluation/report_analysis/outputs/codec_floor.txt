@@ -1,0 +1,3 @@
+lp_frames 8.7M full: mean per-frame RGB PSNR 42.64 dB (min 38.74)
+lp_frames 8.7M small: mean per-frame RGB PSNR 45.96 dB (min 42.12)
+# 2 nv_frames rows withheld: derived from NVIDIA's clip, under its licence.

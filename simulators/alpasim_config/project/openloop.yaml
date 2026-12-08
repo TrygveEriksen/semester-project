@@ -1,0 +1,27 @@
+# @package _global_
+#
+# Open loop: the ego follows the recorded trajectory for the whole clip (as in
+# replay), but VaVAM still sees camera_front (as in vavam) and plans at every
+# step. Its plans are never executed, so every image it gets is from the
+# recorded path, where the reconstruction is at its best: openloop_report.py
+# then compares each plan with what the car actually did. Wrong plans here
+# are the policy's doing, not drift or off-path rendering.
+
+defaults:
+  - vavam
+  - _self_
+
+runtime:
+  # Note: during force-GT AlpaSim always sends the driver zero speed and
+  # acceleration (controller_service.py ignores the controller's state there),
+  # so a policy that uses them (TransFuser) plans a standstill in this mode;
+  # transfuser_offline.py replays its logged inputs with the recorded speed.
+  endpoints:
+    controller:
+      skip: true
+
+  simulation_config:
+    # Force-GT for longer than any clip (a multiple of the 0.5 s step), with
+    # the driver still queried during it.
+    force_gt_duration_us: 10_000_000_000
+    skip_driver_during_force_gt: false

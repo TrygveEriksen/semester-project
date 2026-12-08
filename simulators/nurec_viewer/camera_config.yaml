@@ -1,0 +1,36 @@
+# Camera layout for nurec_viewer/replay.py -- used in place of CARLA's stock
+# carla_example_camera_config.yaml, whose virtual cameras all reference the
+# Hyperion rig's camera_front_wide_120fov (absent from ros2ncore scenes).
+# Override with NUREC_CAMERA_CONFIG=/path/to/config.yaml.
+#
+# Entries are in the stock example's format, plus one addition:
+#   camera_params: {logical_id: <camera>, recorded: true}
+# renders that recorded camera with its own calibrated intrinsics and mounting
+# (T_sensor_rig) from the scene, so neither has to be copied in here.
+# resolution_ratio (optional, default 0.25) scales its resolution; the display
+# shows images unscaled in 481x271 cells, which 0.25 x 1920x1080 fills.
+#
+# Display grid is 3 x 2, filled left to right: row 1 holds the first three
+# entries, row 2 the next two (its first cell is unused).
+
+- camera_params: {logical_id: camera_left, recorded: true}
+- camera_params: {logical_id: camera_front, recorded: true}
+- camera_params: {logical_id: camera_right, recorded: true}
+- camera_params: {logical_id: camera_rear, recorded: true}
+
+# === Simple CARLA sensors ===
+# Overhead view from CARLA itself (not NuRec), as in the stock config.
+- sensor: rgb
+  attributes:
+    image_size_x: 481
+    image_size_y: 271
+    fov: 90
+  transform:
+    location:
+      x: 0
+      y: 0
+      z: 10
+    rotation:
+      pitch: -90
+      yaw: 0
+      roll: 0

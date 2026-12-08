@@ -1,0 +1,76 @@
+# @package _global_
+#
+# Closed loop with TransFuser (LTFv6, AlpaSim's transfuser_driver plugin):
+# one frame from each of 4 cameras per decision, plus the ego's speed and
+# acceleration, at 4 Hz after the plugin's 3 s force-GT warmup. Use with
+# driver=transfuser, the plugin's configs on the Hydra search path, and the
+# alpasim-transfuser image (alpasim_config/transfuser/Dockerfile); see
+# run_pipeline_alpasim.sh (DRIVER=transfuser).
+
+defaults:
+  - common
+  - _self_
+
+services:
+  driver:
+    # The stock base image lacks the plugin; ours adds it. Built by
+    # run_pipeline_alpasim.sh, so the wizard mustn't try to build it.
+    image: alpasim-transfuser:${repo-base-image-tag:}
+    external_image: true
+
+driver:
+  inference:
+    # Order = left-to-right in the model's stitched input: L0, F0, R0, B0
+    use_cameras: [camera_left, camera_front, camera_right, camera_rear]
+
+runtime:
+  # The plugin's 4-camera NAVSIM layout, mapped onto our 4 cameras: each keeps
+  # its recorded position (thesis Table 3.3) but is turned to the plugin's
+  # direction (rotation_xyzw, rig frame x forward / y left / z up for both
+  # rigs) with its pinhole intrinsics. Left and right turn ~30° forward from
+  # our 90° side cameras, into what the front and side fisheyes both saw.
+  extra_cameras:
+    - logical_id: camera_left  # L0, cross left
+      rig_to_camera:
+        translation_m: [1.586, 0.576, 1.729]
+        rotation_xyzw: [0.679354, -0.207915, 0.215233, -0.670018]
+      intrinsics: &navsim_pinhole
+        model: opencv_pinhole
+        opencv_pinhole:
+          focal_length: [1545.0, 1545.0]
+          principal_point: [960.0, 560.0]
+          radial: [-0.356123, 0.172545, -0.052310, 0.0, 0.0, 0.0]
+          tangential: [-0.002130, 0.000464]
+          thin_prism: [0.0, 0.0, 0.0, 0.0]
+      resolution_hw: [1080, 1920]
+    - logical_id: camera_front  # F0, front wide
+      rig_to_camera:
+        translation_m: [1.608, 0.014, 1.727]
+        rotation_xyzw: [0.509222, -0.503331, 0.495086, -0.492180]
+      intrinsics: *navsim_pinhole
+      resolution_hw: [1080, 1920]
+    - logical_id: camera_right  # R0, cross right
+      rig_to_camera:
+        translation_m: [1.586, -0.583, 1.725]
+        rotation_xyzw: [0.205424, -0.674057, 0.676355, -0.214458]
+      intrinsics: *navsim_pinhole
+      resolution_hw: [1080, 1920]
+    - logical_id: camera_rear  # B0, rear
+      rig_to_camera:
+        translation_m: [0.101, -0.009, 1.725]
+        rotation_xyzw: [0.503851, 0.497823, -0.499723, -0.498582]
+      intrinsics: *navsim_pinhole
+      resolution_hw: [1080, 1920]
+
+  simulation_config:
+    # As the plugin, but our camera ids, and the recorded 1 us exposure (see
+    # vavam.yaml: a longer one breaks VAVAM_START_S-style start offsets).
+    cameras:
+      - {logical_id: camera_left, height: 900, width: 1600, frame_interval_us: 250_000, shutter_duration_us: 1}
+      - {logical_id: camera_front, height: 900, width: 1600, frame_interval_us: 250_000, shutter_duration_us: 1}
+      - {logical_id: camera_right, height: 900, width: 1600, frame_interval_us: 250_000, shutter_duration_us: 1}
+      - {logical_id: camera_rear, height: 900, width: 1600, frame_interval_us: 250_000, shutter_duration_us: 1}
+
+eval:
+  aggregation_modifiers:
+    max_dist_to_gt_trajectory: 1.0  # as vavam.yaml

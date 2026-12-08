@@ -1,0 +1,45 @@
+# @package _global_
+#
+# Log replay: the ego follows the recorded trajectory for the whole clip
+# (force-GT), and AlpaSim renders camera_front along it. No policy or
+# controller is involved, so it only checks that the scene loads and renders
+# (the AlpaSim counterpart of the CARLA NuRec replay).
+
+defaults:
+  - common
+  - _self_
+
+runtime:
+  endpoints:
+    controller:
+      skip: true
+
+  # Render the cameras as recorded (150° f-theta, as NuRec trained on them),
+  # like the CARLA replay, instead of VaVAM's narrow pinhole view: that one
+  # magnifies every reconstruction flaw. Empty, this also drops driver=vavam's
+  # override of the Hyperion camera_front_wide_120fov, which our rig lacks.
+  extra_cameras: []
+
+  simulation_config:
+    # 10 Hz steps. n_sim_steps and the force-GT window are far longer than
+    # any clip; the runtime clips both to the recording. force_gt_duration_us
+    # must be a multiple of control_timestep_us.
+    control_timestep_us: 100_000
+    n_sim_steps: 100_000
+    force_gt_duration_us: 10_000_000_000
+    # The driver container still has to start (with its weights), but is
+    # never asked to drive.
+    skip_driver_during_force_gt: true
+
+    # At 480x270 (a quarter of the recorded 1920x1080, as the CARLA replay's
+    # resolution_ratio 0.25 in nurec_viewer/camera_config.yaml) and ~30 fps
+    # (the cameras' own clock runs independently of the 10 Hz steps); NRE
+    # scales the camera's own intrinsics to it. Only camera_front: the runtime
+    # streams every rendered camera to the driver even during force-GT, and
+    # VaVAM rejects any it doesn't use.
+    cameras:
+      - height: 270
+        width: 480
+        logical_id: camera_front
+        frame_interval_us: 33_333
+        shutter_duration_us: 30_000

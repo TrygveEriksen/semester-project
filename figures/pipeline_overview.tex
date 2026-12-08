@@ -1,0 +1,101 @@
+% Overview of run_pipeline_carla.sh / run_pipeline_alpasim.sh, each major part
+% drawn as a black box. Build: pdflatex pipeline_overview.tex
+% In the report: \includegraphics[width=\textwidth]{pipeline_overview.pdf}
+\documentclass[tikz,border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta,fit,backgrounds,calc}
+
+\definecolor{reconfill}{HTML}{E8F0FA}
+\definecolor{reconline}{HTML}{2B5C8A}
+\definecolor{simfill}{HTML}{FCEFE3}
+\definecolor{simline}{HTML}{A0521D}
+\definecolor{inputfill}{HTML}{F0F0F0}
+\definecolor{inputline}{HTML}{555555}
+
+% \boxtext{tag}{title}{description}
+\newcommand{\boxtext}[3]{%
+  {\scriptsize\color{black!55}#1}\\[1pt]%
+  {\bfseries #2}\\[1pt]%
+  {\footnotesize #3}}
+
+\begin{document}
+% No hyphenation inside the narrow boxes
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw, rounded corners=2pt, line width=0.7pt, align=center,
+              text width=2.2cm, minimum height=1.75cm, inner sep=3pt},
+  input/.style={box, fill=inputfill, draw=inputline},
+  recon/.style={box, fill=reconfill, draw=reconline},
+  sim/.style={box, fill=simfill, draw=simline},
+  line/.style={line width=0.8pt, draw=black!75},
+  flow/.style={line, -{Stealth[length=2.2mm]}},
+  data/.style={font=\footnotesize\itshape, text=black!70, align=center,
+               inner sep=2pt},
+  group/.style={draw=#1, rounded corners=5pt, line width=0.6pt,
+                inner xsep=7pt, inner ysep=8pt},
+  grouplabel/.style={font=\footnotesize\bfseries, text=#1,
+                     anchor=south west, inner xsep=0pt, inner ysep=3pt},
+]
+
+% --- black boxes ------------------------------------------------------------
+\node[input, text width=1.95cm] (bag) at (0,0)
+  {\boxtext{Input}{ROS\,2 bag}{.mcap with 4~fisheye cameras, lidar, IMU, GNSS}};
+
+\node[recon] (conv) at (2.85,0)
+  {\boxtext{Stage 0}{ros2ncore}{ego trajectory, calibration, NCore export}};
+
+\node[recon] (aux) at (5.9,2.05)
+  {\boxtext{Stage 0.5}{nre-tools}{auxiliary labels: segmentation, visibility}};
+
+\node[recon, dashed] (inst) at (5.9,-2.05)
+  {\boxtext{Stage 1 (optional)}{Instant NuRec}{feed-forward Gaussian initialisation}};
+
+\node[recon] (nurec) at (8.95,0)
+  {\boxtext{Stage 2}{NuRec}{3D Gaussian scene reconstruction}};
+
+\node[sim] (carla) at (13.3,2.05)
+  {\boxtext{Stage 3, option A}{CARLA}{live replay of the scene}};
+
+\node[sim] (alpa) at (13.3,-2.05)
+  {\boxtext{Stage 3, option B}{AlpaSim}{replay and novel camera viewpoints}};
+
+% --- data flow ----------------------------------------------------------------
+\draw[flow] (bag) -- (conv);
+
+\coordinate (split1) at ($(conv.east)+(0.3,0)$);
+\draw[line] (conv.east) -- (split1);
+\fill[black!75] (split1) circle (1.5pt);
+\draw[flow] (split1) |- (aux.west);
+\draw[flow, dashed] (split1) |- (inst.west);
+\draw[flow] (split1) -- node[data, above] {NCore v4 sequence} (nurec.west);
+
+\draw[flow] (aux.east) -| node[data, pos=0.25, above] {aux.\ labels} (nurec.north);
+\draw[flow, dashed] (inst.east) -| node[data, pos=0.25, below] {initial\\Gaussians} (nurec.south);
+
+\coordinate (split2) at ($(nurec.east)+(1.2,0)$);
+\draw[line] (nurec.east) -- (split2);
+\node[data, anchor=south] at ($(nurec.east)!0.6!(split2)$) {scene\\(.usdz)};
+\fill[black!75] (split2) circle (1.5pt);
+\draw[flow] (split2) |- (carla.west);
+\draw[flow] (split2) |- (alpa.west);
+
+% --- groups -------------------------------------------------------------------
+\begin{scope}[on background layer]
+  \node[group=reconline, fit=(conv)(aux)(inst)(nurec)] (grecon) {};
+  \node[group=simline, fit=(carla)(alpa)(carla |- aux.north)(alpa |- inst.south)] (gsim) {};
+\end{scope}
+\node[grouplabel=reconline] at (grecon.north west) {Scene reconstruction};
+\node[grouplabel=simline] at (gsim.north west) {Rendering};
+
+% --- outputs (leave the rendering group) --------------------------------------
+\draw[flow] (carla.east) -- ($(carla.east -| gsim.east)+(0.45,0)$)
+  node[data, right, align=left] {rendered\\frames};
+\draw[flow] (alpa.east) -- ($(alpa.east -| gsim.east)+(0.45,0)$)
+  node[data, right, align=left] {rendered\\videos};
+
+\end{tikzpicture}
+\end{document}

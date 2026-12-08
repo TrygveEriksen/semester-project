@@ -1,0 +1,14 @@
+codec_name=h264
+profile=unknown
+width=0
+height=0
+has_b_frames=0
+pix_fmt=unknown
+level=-99
+color_range=unknown
+refs=1
+740 frames; type counts {'I': 3, 'P': 737}
+I-frame positions (first 10): [0, 250, 500]  GOP lengths: [250]
+I mean size 143 kB
+P mean size 35 kB
+IPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPPP
