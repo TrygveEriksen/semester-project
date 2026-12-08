@@ -8,6 +8,26 @@ is [a repo of its own](https://github.com/TrygveEriksen/ros2ncore).
 Needs Linux, an NVIDIA GPU (an RTX 5090 here), Docker with the NVIDIA container toolkit,
 conda, [uv](https://docs.astral.sh/uv/), and about 300 GB free for one bag's outputs.
 
+## Where the pieces come from
+
+Everything that reconstructs or renders is NVIDIA's, used stock. Nothing here vendors it,
+so each piece has to be fetched:
+
+| Piece | What it is | Where to get it |
+|---|---|---|
+| **ros2ncore** | stage 0, the ROS2 → NCore converter | [github.com/TrygveEriksen/ros2ncore](https://github.com/TrygveEriksen/ros2ncore), public. Commit `63710d4` for the reported results |
+| **NCore** | the sequence format stage 0 writes | the `nvidia-ncore` wheel from `pypi.nvidia.com`, installed by ros2ncore's `requirements.txt`. Source: [github.com/NVIDIA/ncore](https://github.com/NVIDIA/ncore) |
+| **Instant NuRec** | stage 1, feed-forward reconstruction | [github.com/NVIDIA/instant-nurec](https://github.com/NVIDIA/instant-nurec), public. Commit `9f2209e`. Paper: [arXiv:2607.14203](https://arxiv.org/abs/2607.14203) |
+| **Instant NuRec weights** | `pa-front`, `pa-multiview` 1.1.0 | [huggingface.co/nvidia/instant-nurec](https://huggingface.co/nvidia/instant-nurec), downloaded on first use |
+| **NuRec** | stages 0.5 and 2, training and aux labels | two NGC containers, not a source checkout: `nvcr.io/nvidia/nre/nre-ga:26.04` and `nvcr.io/nvidia/nre/nre-tools-ga:26.04`. [docs.nvidia.com/nurec](https://docs.nvidia.com/nurec/), source [github.com/NVIDIA/NuRec](https://github.com/NVIDIA/NuRec) |
+| **CARLA** | stage 3 | [CARLA 0.9.16](https://github.com/carla-simulator/carla/releases), stock |
+| **AlpaSim** | stage 3 | [github.com/NVlabs/alpasim](https://github.com/NVlabs/alpasim), stock |
+| **The bag** | the input recording | NAPLab's, not redistributable. Ask the lab |
+
+The NuRec containers are the one gated piece: they need an NGC account and API key
+(step 5), and if the pull is refused you have to request access to the `nvidia/nre`
+registry on NGC. Everything else above is a public clone, wheel or download.
+
 ## Setup
 
 ### 1. Pick a data root and clone this repo
@@ -38,11 +58,18 @@ conda create -y -n instant-nurec python=3.11
 
 ### 3. Clone ros2ncore
 
+Stage 0: it converts the bag to an NCore v4 sequence and estimates the ego trajectory,
+camera latency and mounting rotations the bag does not carry.
+
 ```bash
 git clone https://github.com/TrygveEriksen/ros2ncore.git "$WORK/ros2ncore"
+cd "$WORK/ros2ncore" && git checkout 63710d4   # the commit behind the reported results
 ```
 
-Its venv is built automatically on the first run, so there is nothing to install by hand.
+`reconstruct.sh` builds its venv from the conda env's Python and installs its pinned
+`requirements.txt` on the first run, so there is nothing to install by hand. `nvidia-ncore`
+comes from NVIDIA's own index, so add `--extra-index-url https://pypi.nvidia.com` if pip
+cannot find it.
 
 ### 4. Set up NVIDIA's instant-nurec with the evaluation code on top
 
@@ -56,10 +83,19 @@ uv sync --extra render
 Every file copied in is new, so NVIDIA's release stays unmodified. See
 [`evaluation/instant-nurec/README.md`](evaluation/instant-nurec/README.md).
 
+The weights come from [huggingface.co/nvidia/instant-nurec](https://huggingface.co/nvidia/instant-nurec)
+and download themselves on first use. To avoid that, drop
+`instant_nurec_pa_{front,multiview}_1.1.0.pth` into `$WORK/instant-nurec/checkpoints/pth/`
+and the scripts use them instead.
+
 ### 5. Add your NGC API key and log in to nvcr.io
 
-Get the key from [ngc.nvidia.com](https://ngc.nvidia.com). One line, no trailing newline:
-`reconstruct.sh` reads the file to pull the NuRec containers on its own.
+This is how you get NuRec. It ships as two containers rather than source, and the key is
+what pulls them: `nre-ga:26.04` for stage 2 (training) and `nre-tools-ga:26.04` for stage
+0.5 (auxiliary labels). `reconstruct.sh` reads the file and pulls them on its own.
+
+Get the key from [ngc.nvidia.com](https://ngc.nvidia.com) — one line, no trailing newline.
+If the pull is refused, your NGC account needs access to the `nvidia/nre` registry.
 
 ```bash
 printf '%s' 'nvapi-...' > "$WORK/ngc_token.txt"
@@ -95,12 +131,15 @@ For a different bag, pass it as the second argument or set `MCAP_FILE`, and copy
 
 Skip this if you only want reconstructions and scores.
 
-```bash
-# CARLA: stock 0.9.16 at $WORK/carla/CARLA_0.9.16, plus a python3.10 venv at
-# $WORK/carla/venv set up as CARLA's own install_nurec.sh does. The gRPC stubs
-# are generated on first run.
+**CARLA 0.9.16**, stock, unpacked at `$WORK/carla/CARLA_0.9.16` — the release tarball from
+[the CARLA releases page](https://github.com/carla-simulator/carla/releases/tag/0.9.16).
+It also needs the python3.10 venv its own `install_nurec.sh` sets up, at `$WORK/carla/venv`.
+`simulators/nurec_viewer/replay.py` adapts CARLA's NuRec replay to the 26.04 server at run
+time, and the gRPC stubs are generated on the first run.
 
-# AlpaSim: a stock checkout, with the VaVAM weights under data/drivers/vavam/.
+**AlpaSim**, stock, plus the VaVAM weights under `data/drivers/vavam/`:
+
+```bash
 git clone https://github.com/NVlabs/alpasim.git "$WORK/alpasim"
 ```
 
