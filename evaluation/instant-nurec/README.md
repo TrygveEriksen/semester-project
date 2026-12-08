@@ -33,9 +33,10 @@ Rendering needs the gsplat CUDA kernels, which the wheel does not ship for a hos
 ## Tests
 
 ```bash
-uv run --no-sync --with scikit-image python -m pytest tests/test_evaluate_metrics.py
+uv run --no-sync --with-requirements requirements-test.txt python -m pytest tests/test_evaluate_metrics.py
 ```
 
-8 tests. `scikit-image` is not a dependency of the release, and without it the test that
-checks this SSIM against `skimage`'s (to within 10⁻⁶, as STORM uses it) is skipped rather
-than run — hence `--with scikit-image`.
+8 tests. `requirements-test.txt` adds `scikit-image`, which the release does not depend on
+and which only one test needs: the check that this SSIM matches `skimage`'s to within
+10⁻⁶, the way STORM uses it. Without it that test is **skipped rather than failed**, so it
+is easy to believe it ran when it did not.

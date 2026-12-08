@@ -1,0 +1,7 @@
+# Test dependencies for the evaluation code, on top of NVIDIA's own `dev`
+# dependency group (pytest, pytest-cov, ruff).
+#
+# scikit-image is only needed by test_evaluate_metrics.py's SSIM cross-check
+# (test_ssim_matches_skimage_as_used_by_storm). Without it that test is skipped,
+# not failed, so it is easy to miss that it never ran.
+scikit-image>=0.24
