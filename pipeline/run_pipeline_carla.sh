@@ -3,11 +3,12 @@ set -euo pipefail
 
 # Usage: ./run_pipeline_carla.sh [all|view] [path/to/bag.mcap]
 #   all  (default) — convert the .mcap to NCore (ros2ncore), generate NVIDIA aux data
-#                    (nre-tools), run Instant NuRec on it,
+#                    (nre-tools), initialise the Gaussians (NUREC_INIT=lidar by
+#                    default; =instant runs Instant NuRec feed-forward instead),
 #                    then NuRec training, then view the result in CARLA.
 #   view           — skip straight to Stage 3, viewing the newest existing last.usdz
 #                    under nurec-output/. Useful for iterating on the CARLA/viewer
-#                    side without re-running the slow Instant NuRec + training stages.
+#                    side without re-running the slow initialisation + training stages.
 # Stages 0-2 live in reconstruct.sh (shared with run_pipeline_alpasim.sh); see it
 # for the environment variables they take (MCAP_FILE, CLIP_*, NUREC_SAMPLES,
 # AUX_DATA/FORCE_AUX for the NVIDIA aux-data step, CONFIG_NAME, ...).

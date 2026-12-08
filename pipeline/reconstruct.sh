@@ -27,7 +27,9 @@
 # (CAMERA_CALIBRATION=off skips that).
 # Defaults are the best measured on LongPath8mpsFinal_0 (30 s clip, 2026-11-24):
 # discovered timing + mounting, lidar init, free-pose calib, 60k samples: 30.30 dB
-# val PSNR, vs 27.60 dB before any of it.
+# against 27.60 dB before any of it. Both are NuRec's own mode=val PSNR, which
+# scores frames it trained on -- not a held-out score. The held-out numbers the
+# report quotes come from evaluation/run_heldout.sh.
 set -euo pipefail
 
 STAGE="${1:-all}"

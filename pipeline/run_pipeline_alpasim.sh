@@ -3,7 +3,8 @@ set -euo pipefail
 
 # Usage: ./run_pipeline_alpasim.sh [all|view] [path/to/bag.mcap]
 #   all  (default) — convert the .mcap to NCore (ros2ncore), generate NVIDIA aux data
-#                    (nre-tools), run Instant NuRec on it,
+#                    (nre-tools), initialise the Gaussians (NUREC_INIT=lidar by
+#                    default; =instant runs Instant NuRec feed-forward instead),
 #                    then NuRec training, then simulate the result in AlpaSim.
 #   view           — skip straight to Stage 3, simulating the newest existing
 #                    last.usdz under nurec-output/.
